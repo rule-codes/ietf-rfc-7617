@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import RFC_7617
+@testable import IETF_RFC_7617
 
 extension `IETF.RFC.7617 Tests` {
     @Suite

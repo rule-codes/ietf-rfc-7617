@@ -1,5 +1,5 @@
 import Binary
-import RFC_7617
+import IETF_RFC_7617
 import Testing
 
 enum `IETF.RFC.7617.Basic Tests` {}

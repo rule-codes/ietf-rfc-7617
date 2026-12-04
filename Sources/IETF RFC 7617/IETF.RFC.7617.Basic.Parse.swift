@@ -10,12 +10,12 @@ extension IETF.RFC.`7617`.Basic {
 }
 
 extension IETF.RFC.`7617`.Basic.Parse {
-    public typealias Error = __RFC_7617_Basic_Parse_Error
+    public typealias Error = __RFC7617BasicParseError
 }
 
 extension IETF.RFC.`7617`.Basic.Parse: Parsing {
 
-    public typealias Failure = __RFC_7617_Basic_Parse_Error
+    public typealias Failure = __RFC7617BasicParseError
     public typealias Body = Never
 
     @inlinable
