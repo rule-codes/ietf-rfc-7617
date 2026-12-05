@@ -1,7 +1,7 @@
 public import ASCII
 public import Binary
 internal import INCITS_4_1986
-internal import RFC_4648
+internal import IETF_RFC_4648
 
 extension IETF.RFC.`7617` {
 

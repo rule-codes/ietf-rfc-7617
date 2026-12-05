@@ -37,7 +37,7 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "INCITS 4 1986", package: "incits-4-1986"),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "ASCII", package: "ascii"),
             ]
