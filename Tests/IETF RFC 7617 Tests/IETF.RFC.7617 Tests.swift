@@ -1,7 +1,7 @@
 import Binary
 import Testing
 
-@testable import RFC_7617
+@testable import IETF_RFC_7617
 
 enum `IETF.RFC.7617 Tests` {}
 

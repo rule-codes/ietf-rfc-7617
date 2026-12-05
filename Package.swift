@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 7617", targets: ["RFC 7617"])
+        .library(name: "IETF RFC 7617", targets: ["IETF RFC 7617"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -32,7 +32,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 7617",
+            name: "IETF RFC 7617",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "INCITS 4 1986", package: "incits-4-1986"),
@@ -43,9 +43,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 7617 Tests",
+            name: "IETF RFC 7617 Tests",
             dependencies: [
-                .target(name: "RFC 7617"),
+                .target(name: "IETF RFC 7617"),
                 .product(name: "Binary", package: "binary"),
             ]
         ),
