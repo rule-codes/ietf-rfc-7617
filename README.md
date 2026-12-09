@@ -1,6 +1,6 @@
 # ietf-rfc-7617
 
-Use this package when you send or check HTTP Basic credentials, or issue the challenge that asks for them. Start from `IETF.RFC.`7617`.Basic` for the `Authorization` value and `IETF.RFC.`7617`.Basic.Challenge` for the `WWW-Authenticate` value. If you only need to find the token in a header without decoding it, use `IETF.RFC.`7617`.Basic.Parse`. For bearer tokens, use swift-rfc-6750.
+Use this package when you send or check HTTP Basic credentials, or issue the challenge that asks for them. Start from `IETF.RFC.`7617`.Basic` for the `Authorization` value and `IETF.RFC.`7617`.Basic.Challenge` for the `WWW-Authenticate` value. If you only need to find the token in a header without decoding it, use `IETF.RFC.`7617`.Basic.Parse`. For bearer tokens, use ietf-rfc-6750.
 
 ## Laws
 
