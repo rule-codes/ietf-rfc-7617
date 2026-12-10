@@ -28,10 +28,10 @@ extension `IETF.RFC.7617 Tests` {
         }
 
         @Test
-        func `Basic credentials encoding via [UInt8]`() throws {
+        func `Basic credentials encoding via [Byte]`() throws {
             let basic = try IETF.RFC.`7617`.Basic(userID: "user", password: "pass")
-            let bytes = [UInt8](basic)
-            let expected = Array("Basic dXNlcjpwYXNz".utf8)
+            let bytes = [Byte](basic)
+            let expected = [Byte](utf8: "Basic dXNlcjpwYXNz")
             #expect(bytes == expected)
         }
 
