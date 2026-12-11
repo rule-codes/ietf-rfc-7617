@@ -5,7 +5,7 @@ internal import INCITS_4_1986
 
 extension IETF.RFC.`7617` {
 
-    public struct Basic: Sendable, Codable {
+    @frozen public struct Basic: Sendable, Codable {
 
         public let userID: String
 

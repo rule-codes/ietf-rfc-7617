@@ -1,6 +1,6 @@
 extension IETF.RFC.`7617`.Basic {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case empty
 

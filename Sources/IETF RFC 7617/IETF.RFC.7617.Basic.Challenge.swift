@@ -4,7 +4,7 @@ internal import INCITS_4_1986
 
 extension IETF.RFC.`7617`.Basic {
 
-    public struct Challenge: Sendable, Codable {
+    @frozen public struct Challenge: Sendable, Codable {
 
         public let realm: String
 
