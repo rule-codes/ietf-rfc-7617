@@ -37,9 +37,10 @@ extension Array where Element == ASCII::ASCII.Code {
 extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(
         ascii bytes: Bytes
     ) throws(Error)
@@ -61,6 +62,11 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
                 reason: "non-ASCII byte"
             )
         }
+        try self.init(codes: asciiBytes)
+    }
+
+    @usableFromInline
+    init(codes asciiBytes: [ASCII.Code]) throws(Error) {
         var iterator = asciiBytes.makeIterator()
 
         guard let b0 = iterator.next(), b0.lowercased() == ASCII.Code.b,
@@ -71,7 +77,7 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
             let b5 = iterator.next(), b5 == ASCII.Code.space
         else {
             throw Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
+                String(ascii: asciiBytes),
                 reason: "must start with 'Basic '"
             )
         }
@@ -79,14 +85,14 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
         let base64Codes = Array(asciiBytes.dropFirst(6))
         guard !base64Codes.isEmpty else {
             throw Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
+                String(ascii: asciiBytes),
                 reason: "missing credentials"
             )
         }
 
         guard let decoded = IETF.RFC.`4648`.Base64.decode(base64Codes) else {
             throw Error.invalidEncoding(
-                String(decoding: bytes, as: UTF8.self),
+                String(ascii: asciiBytes),
                 reason: "invalid Base64"
             )
         }

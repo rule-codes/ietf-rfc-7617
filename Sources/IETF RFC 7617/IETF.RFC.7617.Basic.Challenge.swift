@@ -31,13 +31,29 @@ extension IETF.RFC.`7617`.Basic {
 extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`7617`.Basic.Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(
         ascii bytes: Bytes
     ) throws(IETF.RFC.`7617`.Basic.Error)
     where Bytes.Element == Byte {
+
+        guard bytes.allSatisfy({ byte in byte.underlying < 0x80 }) else {
+            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
+                String(decoding: bytes, as: UTF8.self),
+                reason: "non-ASCII byte"
+            )
+        }
+        guard !bytes.isEmpty else { throw IETF.RFC.`7617`.Basic.Error.empty }
+
+        guard bytes.count > 6 else {
+            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
+                String(decoding: bytes, as: UTF8.self),
+                reason: "too short"
+            )
+        }
 
         let byteArray: [ASCII.Code]
         do throws(ASCII.Code.Error) {
@@ -48,19 +64,15 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
                 reason: "non-ASCII byte"
             )
         }
-        guard !byteArray.isEmpty else { throw IETF.RFC.`7617`.Basic.Error.empty }
+        try self.init(codes: byteArray)
+    }
 
-        guard byteArray.count > 6 else {
-            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
-                String(ascii: byteArray),
-                reason: "too short"
-            )
+    @usableFromInline
+    init(codes byteArray: [ASCII.Code]) throws(IETF.RFC.`7617`.Basic.Error) {
+        let isBasic = zip(byteArray.prefix(5), [ASCII.Code].basicLower).allSatisfy { code, lower in
+            code.lowercased() == lower
         }
-
-        let prefixBytes = Array(byteArray.prefix(5))
-        let prefixLower = prefixBytes.map { $0.lowercased() }
-        let basicLower: [ASCII.Code] = [.b, .a, .s, .i, .c]
-        guard prefixLower == basicLower && byteArray[5] == ASCII.Code.space else {
+        guard isBasic && byteArray[5] == ASCII.Code.space else {
             throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
                 String(ascii: byteArray),
                 reason: "must start with 'Basic '"
