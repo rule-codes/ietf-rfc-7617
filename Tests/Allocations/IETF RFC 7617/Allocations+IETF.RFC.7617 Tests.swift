@@ -22,7 +22,7 @@
         func `IETF.RFC.7617.Basic.init(ascii:) parses credentials`() {
             let bytes = Self.credentials.utf8.map(Byte.init(bitPattern:))
             Self.record("IETF.RFC.`7617`.Basic.init(ascii:)", expected: 6) {
-                Benchmark.consume(((try? IETF.RFC.`7617`.Basic(ascii: bytes)) as IETF.RFC.`7617`.Basic?))
+                do { Benchmark.consume(try IETF.RFC.`7617`.Basic(ascii: bytes)) } catch {}
             }
         }
 
@@ -31,7 +31,7 @@
         func `IETF.RFC.7617.Basic.Challenge.init(ascii:) parses a challenge`() {
             let bytes = Self.challenge.utf8.map(Byte.init(bitPattern:))
             Self.record("IETF.RFC.`7617`.Basic.Challenge.init(ascii:)", expected: 5) {
-                Benchmark.consume(((try? IETF.RFC.`7617`.Basic.Challenge(ascii: bytes)) as IETF.RFC.`7617`.Basic.Challenge?))
+                do { Benchmark.consume(try IETF.RFC.`7617`.Basic.Challenge(ascii: bytes)) } catch {}
             }
         }
 
