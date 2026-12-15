@@ -1,3 +1,4 @@
+import Binary
 import Testing
 
 @testable import IETF_RFC_7617
@@ -18,6 +19,23 @@ extension `Basic Challenge Quoting Tests` {
         func `escaped quotes and backslashes in the realm are restored`() throws {
             let challenge = try IETF.RFC.`7617`.Basic.Challenge(#"Basic realm="say \"hi\" \\ bye""#)
             #expect(challenge.realm == #"say "hi" \ bye"#)
+        }
+
+        @Test
+        func `a realm with an octet of 0x80 or more is rejected`() {
+            var rejected = 0
+            do throws(IETF.RFC.`7617`.Basic.Error) {
+                _ = try IETF.RFC.`7617`.Basic.Challenge(realm: "caf\u{E9}")
+            } catch {
+                rejected += 1
+            }
+            let bytes: [Byte] = [Byte](utf8: "Basic realm=\"a") + [Byte(0xFF), Byte(0x22)]
+            do throws(IETF.RFC.`7617`.Basic.Error) {
+                _ = try IETF.RFC.`7617`.Basic.Challenge(ascii: bytes)
+            } catch {
+                rejected += 1
+            }
+            #expect(rejected == 2)
         }
     }
 }

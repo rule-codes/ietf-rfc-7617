@@ -17,6 +17,13 @@ extension IETF.RFC.`7617`.Basic {
 
         public init(realm: String, charset: String? = nil) throws(IETF.RFC.`7617`.Basic.Error) {
 
+            guard realm.utf8.allSatisfy({ $0 < 0x80 }) else {
+                throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
+                    realm,
+                    reason: "realm must be ASCII"
+                )
+            }
+
             if let charset {
                 guard charset.lowercased() == "utf-8" else {
                     throw IETF.RFC.`7617`.Basic.Error.invalidCharset(charset)
