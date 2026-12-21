@@ -1,9 +1,9 @@
 import Foundation
+import IETF_RFC_7617
+import IETF_RFC_7617_Standard_Library_Integration
 import Testing
 
-@testable import IETF_RFC_7617
-
-extension `IETF.RFC.7617 Tests` {
+extension IETF.RFC.`7617`.Basic {
     @Suite
     struct `Codable` {
 

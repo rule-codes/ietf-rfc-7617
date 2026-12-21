@@ -12,7 +12,11 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 7617", targets: ["IETF RFC 7617"])
+        .library(name: "IETF RFC 7617", targets: ["IETF RFC 7617"]),
+        .library(
+            name: "IETF RFC 7617 Standard Library Integration",
+            targets: ["IETF RFC 7617 Standard Library Integration"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -40,6 +44,19 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "ASCII", package: "ascii"),
+            ]
+        ),
+        .target(
+            name: "IETF RFC 7617 Standard Library Integration",
+            dependencies: [
+                .target(name: "IETF RFC 7617")
+            ]
+        ),
+        .testTarget(
+            name: "IETF RFC 7617 Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "IETF RFC 7617"),
+                .target(name: "IETF RFC 7617 Standard Library Integration"),
             ]
         ),
         .testTarget(
