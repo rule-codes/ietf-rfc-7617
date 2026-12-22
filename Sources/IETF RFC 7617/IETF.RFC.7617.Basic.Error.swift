@@ -1,6 +1,6 @@
 extension IETF.RFC.`7617`.Basic {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -34,3 +34,5 @@ extension IETF.RFC.`7617`.Basic.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`7617`.Basic.Error: Swift.Hashable {}

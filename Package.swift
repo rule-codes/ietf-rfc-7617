@@ -27,11 +27,6 @@ let package = Package(
             traits: ["Serializer"]
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/parser",
-            branch: "main",
-            traits: ["Append", "IteratorLeaves", "Map", "Product", "Skip", "Either", "Iterator", "Collection"]
-        ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser", "Serializer"]),
     ],
     targets: [
@@ -42,7 +37,6 @@ let package = Package(
                 .product(name: "INCITS 4 1986", package: "incits-4-1986"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
-                .product(name: "Parser", package: "parser"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),

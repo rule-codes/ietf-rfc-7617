@@ -4,7 +4,7 @@ internal import INCITS_4_1986
 
 extension IETF.RFC.`7617`.Basic {
 
-    @frozen public struct Challenge: Sendable {
+    @frozen public struct Challenge {
 
         public let realm: String
 
@@ -129,7 +129,7 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
                     escaped = false
                 }
             }
-            let value = String(ascii: codes[...])
+            let value = String(ascii: codes)
 
             switch key {
             case "realm": realm = value
