@@ -1,13 +1,41 @@
 # ietf-rfc-7617
 
-Use this package when you send or check HTTP Basic credentials, or issue the challenge that asks for them. Start from `IETF.RFC.`7617`.Basic` for the `Authorization` value and `IETF.RFC.`7617`.Basic.Challenge` for the `WWW-Authenticate` value. If you only need to find the token in a header without decoding it, use `IETF.RFC.`7617`.Basic.Parse`. For bearer tokens, use ietf-rfc-6750.
+Use this package when you send or check HTTP Basic credentials, or issue the challenge that asks for them.
 
-## Laws
+Class: standard.
 
-- Credentials are written as `Basic`, a space, and the Base64 of the user-id, a colon and the password, encoded as UTF-8. The Aladdin example of RFC 7617 gives `Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==`.
-- The scheme name is read without regard to case, so `basic` is accepted. It is always written as `Basic`.
-- A user-id may not contain a colon. A password may, because reading splits the decoded text at the first colon. Either one may be empty.
-- `IETF.RFC.`7617`.Basic.Challenge` accepts no charset other than UTF-8, in any case.
-- Reading a challenge requires a realm. Values may be quoted or bare. Inside quotes a comma belongs to the value and a backslash escape is undone.
-- A challenge is always written with the realm quoted, and `"` and `\` in the realm escaped by a backslash. The charset follows only when one was given.
-- `IETF.RFC.`7617`.Basic.Parse` does not decode the Base64. It skips any spaces after the scheme, takes the token68 with its trailing `=` padding, and leaves the rest of the input unread.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-7617", branch: "main")`
+- `.product(name: "IETF RFC 7617", package: "ietf-rfc-7617")`
+- `.product(name: "IETF RFC 7617 Standard Library Integration", package: "ietf-rfc-7617")`
+
+## Products
+
+- `IETF RFC 7617` (library)
+- `IETF RFC 7617 Standard Library Integration` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_7617
+
+- `IETF.RFC.7617` (enum)
+- `IETF.RFC.7617.Basic` (struct)
+- `IETF.RFC.7617.Basic.Challenge` (struct)
+- `IETF.RFC.7617.Basic.Error` (enum)
+- `IETF.RFC.7617.Basic.Parse` (struct)
+- `IETF.RFC.7617.Basic.Parse.Body` (typealias)
+- `IETF.RFC.7617.Basic.Parse.Error` (typealias)
+- `IETF.RFC.7617.Basic.Parse.Failure` (typealias)
+- `IETF.RFC.7617.Basic.Parse.Output` (struct)
+- `IETF.RFC.7617.Parse` (enum)
