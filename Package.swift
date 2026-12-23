@@ -20,7 +20,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
-        .package(url: "https://github.com/rule-codes/incits-4-1986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/incits-4", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
@@ -34,7 +34,7 @@ let package = Package(
             name: "IETF RFC 7617",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "INCITS 4 1986", package: "incits-4-1986"),
+                .product(name: "INCITS 4", package: "incits-4"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ASCII", package: "ascii"),

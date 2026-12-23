@@ -1,6 +1,6 @@
 public import ASCII
 public import Binary
-internal import INCITS_4_1986
+internal import INCITS_4
 
 extension IETF.RFC.`7617`.Basic {
 
