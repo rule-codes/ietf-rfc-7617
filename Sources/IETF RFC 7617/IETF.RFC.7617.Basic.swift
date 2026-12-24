@@ -37,7 +37,12 @@ extension Array where Element == ASCII::ASCII.Code {
 extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        guard text.utf8.count > 6 else {
+            if text.isEmpty { throw Error.empty }
+            throw Error.invalidFormat(text, reason: "too short")
+        }
+        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable

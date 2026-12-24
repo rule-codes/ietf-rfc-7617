@@ -38,7 +38,12 @@ extension IETF.RFC.`7617`.Basic {
 extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`7617`.Basic.Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        guard text.utf8.count > 6 || !text.utf8.allSatisfy({ $0 < 0x80 }) else {
+            if text.isEmpty { throw IETF.RFC.`7617`.Basic.Error.empty }
+            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(text, reason: "too short")
+        }
+        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     @inlinable
