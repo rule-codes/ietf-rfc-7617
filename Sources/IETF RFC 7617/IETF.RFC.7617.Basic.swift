@@ -87,7 +87,7 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
             )
         }
 
-        let base64Codes = Array(asciiBytes.dropFirst(6))
+        let base64Codes = Array(asciiBytes.dropFirst(6).drop { $0 == ASCII.Code.space })
         guard !base64Codes.isEmpty else {
             throw Error.invalidFormat(
                 String(ascii: asciiBytes),
