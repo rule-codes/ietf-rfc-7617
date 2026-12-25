@@ -42,5 +42,35 @@
                 Benchmark.consume(IETF.RFC.`7617`.Basic.Challenge(rawValue: Self.challenge))
             }
         }
+
+        @Test
+        func `IETF.RFC.7617.Basic.Challenge.serialize(_:into:) writes bytes without allocating`() throws {
+            let challenge = try IETF.RFC.`7617`.Basic.Challenge(realm: "site", charset: "UTF-8")
+            var buffer: [Byte] = []
+            buffer.reserveCapacity(64)
+            Self.record(
+                "IETF.RFC.`7617`.Basic.Challenge.serialize(_: IETF.RFC.`7617`.Basic.Challenge, into: inout Buffer) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection",
+                expected: 0
+            ) {
+                buffer.removeAll(keepingCapacity: true)
+                IETF.RFC.`7617`.Basic.Challenge.serialize(challenge, into: &buffer)
+                Benchmark.consume(buffer.count)
+            }
+        }
+
+        @Test
+        func `IETF.RFC.7617.Basic.Challenge.serialize(_:into:) writes ASCII codes without allocating`() throws {
+            let challenge = try IETF.RFC.`7617`.Basic.Challenge(realm: "site", charset: "UTF-8")
+            var buffer: [ASCII.Code] = []
+            buffer.reserveCapacity(64)
+            Self.record(
+                "IETF.RFC.`7617`.Basic.Challenge.serialize(_: IETF.RFC.`7617`.Basic.Challenge, into: inout Buffer) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection",
+                expected: 0
+            ) {
+                buffer.removeAll(keepingCapacity: true)
+                IETF.RFC.`7617`.Basic.Challenge.serialize(challenge, into: &buffer)
+                Benchmark.consume(buffer.count)
+            }
+        }
     }
 #endif

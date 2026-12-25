@@ -177,56 +177,35 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Serializable, Binary.Serializab
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
-
-        buffer.append(contentsOf: "Basic realm=".utf8.map { ASCII.Code(unchecked: Byte($0)) })
-        buffer.append(ASCII.Code.quotationMark)
-
-        for byte in value.realm.utf8 {
-            let code = ASCII.Code(byte)
-            if code == ASCII.Code.quotationMark || code == ASCII.Code.reverseSolidus {
-                buffer.append(ASCII.Code.reverseSolidus)
-            }
-            buffer.append(code)
-        }
-        buffer.append(ASCII.Code.quotationMark)
-
-        if let charset = value.charset {
-            buffer.append(contentsOf: ", charset=".utf8.map { ASCII.Code(unchecked: Byte($0)) })
-            buffer.append(ASCII.Code.quotationMark)
-            buffer.append(contentsOf: charset.utf8.map { ASCII.Code(unchecked: Byte($0)) })
-            buffer.append(ASCII.Code.quotationMark)
-        }
+        value.write { buffer.append(ASCII.Code(unchecked: Byte(bitPattern: $0))) }
     }
 
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        serializeBytes(value, into: &buffer)
+        value.write { buffer.append(Byte(bitPattern: $0)) }
     }
 
-    private static func serializeBytes<Buffer: RangeReplaceableCollection>(
-        _ challenge: Self,
-        into buffer: inout Buffer
-    ) where Buffer.Element == Byte {
+    private func write(_ emit: (UInt8) -> Void) {
+        let quote = ASCII.Code.quotationMark.underlying
+        let backslash = ASCII.Code.reverseSolidus.underlying
 
-        buffer.append(contentsOf: [Byte](utf8: "Basic realm="))
-        buffer.append(ASCII.Code.quotationMark.byte)
-
-        for byte in challenge.realm.utf8 {
-            let code = ASCII.Code(byte)
-            if code == ASCII.Code.quotationMark || code == ASCII.Code.reverseSolidus {
-                buffer.append(ASCII.Code.reverseSolidus.byte)
+        "Basic realm=".utf8.forEach(emit)
+        emit(quote)
+        for code in realm.utf8 {
+            if code == quote || code == backslash {
+                emit(backslash)
             }
-            buffer.append(code.byte)
+            emit(code)
         }
-        buffer.append(ASCII.Code.quotationMark.byte)
+        emit(quote)
 
-        if let charset = challenge.charset {
-            buffer.append(contentsOf: [Byte](utf8: ", charset="))
-            buffer.append(ASCII.Code.quotationMark.byte)
-            buffer.append(contentsOf: [Byte](utf8: charset))
-            buffer.append(ASCII.Code.quotationMark.byte)
+        if let charset {
+            ", charset=".utf8.forEach(emit)
+            emit(quote)
+            charset.utf8.forEach(emit)
+            emit(quote)
         }
     }
 }
@@ -234,7 +213,9 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Serializable, Binary.Serializab
 extension IETF.RFC.`7617`.Basic.Challenge: Swift::RawRepresentable {
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        var text = ""
+        write { text.unicodeScalars.append(Unicode.Scalar($0)) }
+        return text
     }
 
     public init?(rawValue: String) {
@@ -249,7 +230,7 @@ extension IETF.RFC.`7617`.Basic.Challenge: Swift::RawRepresentable {
 extension IETF.RFC.`7617`.Basic.Challenge: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        rawValue
     }
 }
 

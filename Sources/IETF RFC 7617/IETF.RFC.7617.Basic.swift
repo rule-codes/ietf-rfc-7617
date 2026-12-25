@@ -127,42 +127,33 @@ extension IETF.RFC.`7617`.Basic: ASCII.Serializable, Binary.Serializable {
         buffer.append(ASCII.Code.space)
 
         let userPass = "\(value.userID):\(value.password)"
-        let base64 = IETF.RFC.`4648`.Base64.encode([Byte](utf8: userPass))
-        buffer.append(contentsOf: base64)
+        IETF.RFC.`4648`.Base64.encode(userPass.utf8.lazy.map(Byte.init(bitPattern:)), into: &buffer)
     }
 
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        serializeBytes(value, into: &buffer)
-    }
 
-    private static func serializeBytes<Buffer: RangeReplaceableCollection>(
-        _ credentials: Self,
-        into buffer: inout Buffer
-    ) where Buffer.Element == Byte {
+        buffer.append(contentsOf: "Basic ".utf8.lazy.map(Byte.init(bitPattern:)))
 
-        buffer.append(contentsOf: [ASCII.Code].basic.map(\.byte))
-        buffer.append(ASCII.Code.space.byte)
-
-        let userPass = "\(credentials.userID):\(credentials.password)"
-        let base64 = IETF.RFC.`4648`.Base64.encode([Byte](utf8: userPass))
-        buffer.append(contentsOf: base64.map(\.byte))
+        let userPass = "\(value.userID):\(value.password)"
+        IETF.RFC.`4648`.Base64.encode(userPass.utf8.lazy.map(Byte.init(bitPattern:)), into: &buffer)
     }
 }
 
 extension IETF.RFC.`7617`.Basic {
 
     public func authorizationHeaderValue() -> String {
-        String(decoding: serialized, as: UTF8.self)
+        rawValue
     }
 }
 
 extension IETF.RFC.`7617`.Basic: Swift::RawRepresentable {
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        let userPass = "\(userID):\(password)"
+        return "Basic \(userPass.utf8.lazy.map(Byte.init(bitPattern:)).base64.encoded())"
     }
 
     public init?(rawValue: String) {
@@ -177,7 +168,7 @@ extension IETF.RFC.`7617`.Basic: Swift::RawRepresentable {
 extension IETF.RFC.`7617`.Basic: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        rawValue
     }
 }
 
