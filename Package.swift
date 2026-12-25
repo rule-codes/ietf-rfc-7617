@@ -38,6 +38,7 @@ let package = Package(
                 .product(name: "Binary", package: "binary"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
             ]
         ),
         .target(
