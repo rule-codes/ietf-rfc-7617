@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 7617/IETF.RFC.7617.Basic.Challenge.swift serialize call",
+    "digest": "697e7ed14d2f861f-5a0fb076515e29a5",
+    "claim": "safe",
+    "reason": "`write` emits ASCII literals, `realm` and `charset` only. `init(realm:charset:)`, the one way to make a challenge, refuses a realm with `guard realm.utf8.allSatisfy({ $0 < 0x80 })` and a charset other than utf-8 in any case with `guard charset.lowercased() == \"utf-8\"`, so every byte is below 0x80.",
+    "writer": 9836
+  }
+]

@@ -39,11 +39,7 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
         let text = String(string)
-        guard text.utf8.count > 6 else {
-            if text.isEmpty { throw Error.empty }
-            throw Error.invalidFormat(text, reason: "too short")
-        }
-        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(text.utf8.lazy.map(Byte.init(bitPattern:)), text: text)
     }
 
     @inlinable
@@ -52,23 +48,28 @@ extension IETF.RFC.`7617`.Basic: ASCII.Parseable {
     ) throws(Error)
     where Bytes.Element == Byte {
 
+        try self.init(bytes, text: String(decoding: bytes, as: UTF8.self))
+    }
+
+    @inlinable
+    init<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        text: @autoclosure () -> String
+    ) throws(Error)
+    where Bytes.Element == Byte {
+
         guard bytes.count > 6 else {
-            if bytes.isEmpty {
-                throw Error.empty
-            }
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self), reason: "too short")
+            if bytes.isEmpty { throw Error.empty }
+            throw Error.invalidFormat(text(), reason: "too short")
         }
 
-        let asciiBytes: [ASCII.Code]
+        let codes: [ASCII.Code]
         do throws(ASCII.Code.Error) {
-            asciiBytes = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
+            codes = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
         } catch {
-            throw Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
-                reason: "non-ASCII byte"
-            )
+            throw Error.invalidFormat(text(), reason: "non-ASCII byte")
         }
-        try self.init(codes: asciiBytes)
+        try self.init(codes: codes)
     }
 
     @usableFromInline

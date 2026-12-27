@@ -40,11 +40,7 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(IETF.RFC.`7617`.Basic.Error) {
         let text = String(string)
-        guard text.utf8.count > 6 || !text.utf8.allSatisfy({ $0 < 0x80 }) else {
-            if text.isEmpty { throw IETF.RFC.`7617`.Basic.Error.empty }
-            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(text, reason: "too short")
-        }
-        try self.init(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(text.utf8.lazy.map(Byte.init(bitPattern:)), text: text)
     }
 
     @inlinable
@@ -53,31 +49,32 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
     ) throws(IETF.RFC.`7617`.Basic.Error)
     where Bytes.Element == Byte {
 
-        guard bytes.allSatisfy({ byte in byte.underlying < 0x80 }) else {
-            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
-                reason: "non-ASCII byte"
-            )
-        }
-        guard !bytes.isEmpty else { throw IETF.RFC.`7617`.Basic.Error.empty }
+        try self.init(bytes, text: String(decoding: bytes, as: UTF8.self))
+    }
+
+    @inlinable
+    init<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        text: @autoclosure () -> String
+    ) throws(IETF.RFC.`7617`.Basic.Error)
+    where Bytes.Element == Byte {
 
         guard bytes.count > 6 else {
+            if bytes.isEmpty { throw IETF.RFC.`7617`.Basic.Error.empty }
+            let isASCII = bytes.allSatisfy { byte in byte.underlying < 0x80 }
             throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
-                reason: "too short"
+                text(),
+                reason: isASCII ? "too short" : "non-ASCII byte"
             )
         }
 
-        let byteArray: [ASCII.Code]
+        let codes: [ASCII.Code]
         do throws(ASCII.Code.Error) {
-            byteArray = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
+            codes = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
         } catch {
-            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
-                String(decoding: bytes, as: UTF8.self),
-                reason: "non-ASCII byte"
-            )
+            throw IETF.RFC.`7617`.Basic.Error.invalidFormat(text(), reason: "non-ASCII byte")
         }
-        try self.init(codes: byteArray)
+        try self.init(codes: codes)
     }
 
     @usableFromInline
@@ -85,81 +82,59 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
         let isBasic = zip(byteArray.prefix(5), [ASCII.Code].basicLower).allSatisfy { code, lower in
             code.lowercased() == lower
         }
-        guard isBasic && byteArray[5] == ASCII.Code.space else {
+        guard isBasic && byteArray.dropFirst(5).first == ASCII.Code.space else {
             throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
                 String(ascii: byteArray),
                 reason: "must start with 'Basic '"
             )
         }
 
-        let paramBytes = Array(byteArray.dropFirst(6))
-
         var realm: String?
         var charset: String?
 
-        var start = 0
-        func parseParam(_ lo: Int, _ hi: Int) {
+        func parse(_ parameter: ArraySlice<ASCII.Code>) {
+            let key = parameter.prefix { $0 != ASCII.Code.equalsSign }
+            guard key.count < parameter.count else { return }
 
-            var a = lo
-            var b = hi
-            while a < b && (paramBytes[a] == ASCII.Code.space || paramBytes[a] == ASCII.Code.htab) {
-                a &+= 1
+            var value = parameter.dropFirst(key.count).dropFirst()
+            let isQuoted =
+                value.count >= 2 && value.first == ASCII.Code.quotationMark
+                && value.last == ASCII.Code.quotationMark
+            if isQuoted {
+                value = value.dropFirst().dropLast()
             }
-            while b > a
-                && (paramBytes[b &- 1] == ASCII.Code.space || paramBytes[b &- 1] == ASCII.Code.htab)
-            { b &-= 1 }
-            guard a < b else { return }
 
-            guard let eq = (a..<b).first(where: { paramBytes[$0] == ASCII.Code.equalsSign })
-            else { return }
-
-            let key = String(ascii: paramBytes[a..<eq]).lowercased()
-
-            var vlo = eq &+ 1
-            var vhi = b
-            var isQuoted = false
-            if vhi &- vlo >= 2 && paramBytes[vlo] == ASCII.Code.quotationMark
-                && paramBytes[vhi &- 1] == ASCII.Code.quotationMark
-            {
-                vlo &+= 1
-                vhi &-= 1
-                isQuoted = true
-            }
-            var codes: [ASCII.Code] = []
             var escaped = false
-            for code in paramBytes[vlo..<vhi] {
-                if isQuoted && !escaped && code == ASCII.Code.reverseSolidus {
-                    escaped = true
-                } else {
-                    codes.append(code)
-                    escaped = false
-                }
+            let codes = value.filter { code in
+                escaped = isQuoted && !escaped && code == ASCII.Code.reverseSolidus
+                return !escaped
             }
-            let value = String(ascii: codes)
 
-            switch key {
-            case "realm": realm = value
-            case "charset": charset = value
+            switch String(ascii: key).lowercased() {
+            case "realm": realm = String(ascii: codes)
+            case "charset": charset = String(ascii: codes)
             default: break
             }
         }
 
-        var inQuotes = false
-        var escaped = false
-        for idx in paramBytes.indices {
-            let code = paramBytes[idx]
-            if escaped {
-                escaped = false
-            } else if inQuotes && code == ASCII.Code.reverseSolidus {
-                escaped = true
-            } else if code == ASCII.Code.quotationMark {
-                inQuotes.toggle()
-            } else if code == ASCII.Code.comma && !inQuotes {
-                parseParam(start, idx)
-                start = idx &+ 1
+        var rest = byteArray.dropFirst(6)
+        while !rest.isEmpty {
+            var inQuotes = false
+            var escaped = false
+            let parameter = rest.prefix { code in
+                if code == ASCII.Code.comma && !inQuotes { return false }
+                if escaped {
+                    escaped = false
+                } else if inQuotes && code == ASCII.Code.reverseSolidus {
+                    escaped = true
+                } else if code == ASCII.Code.quotationMark {
+                    inQuotes = !inQuotes
+                }
+                return true
             }
+            parse(Self.trimmed(parameter))
+            rest = rest.dropFirst(parameter.count).dropFirst()
         }
-        parseParam(start, paramBytes.count)
 
         guard let realmValue = realm else {
             throw IETF.RFC.`7617`.Basic.Error.invalidFormat(
@@ -169,6 +144,18 @@ extension IETF.RFC.`7617`.Basic.Challenge: ASCII.Parseable {
         }
 
         try self.init(realm: realmValue, charset: charset)
+    }
+
+    private static func trimmed(_ codes: ArraySlice<ASCII.Code>) -> ArraySlice<ASCII.Code> {
+        var codes = codes.drop(while: isBlank)
+        while let last = codes.last, isBlank(last) {
+            codes = codes.dropLast()
+        }
+        return codes
+    }
+
+    private static func isBlank(_ code: ASCII.Code) -> Bool {
+        code == ASCII.Code.space || code == ASCII.Code.htab
     }
 }
 
