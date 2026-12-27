@@ -37,5 +37,24 @@ extension `Basic Challenge Quoting Tests` {
             }
             #expect(rejected == 2)
         }
+
+        @Test
+        func `a text too short for a challenge is rejected`() {
+            var errors: [IETF.RFC.`7617`.Basic.Error] = []
+            for text in ["", "Basic", "caf\u{E9}"] {
+                do throws(IETF.RFC.`7617`.Basic.Error) {
+                    _ = try IETF.RFC.`7617`.Basic.Challenge(text)
+                } catch {
+                    errors.append(error)
+                }
+            }
+            #expect(
+                errors == [
+                    .empty,
+                    .invalidFormat("Basic", reason: "too short"),
+                    .invalidFormat("caf\u{E9}", reason: "non-ASCII byte"),
+                ]
+            )
+        }
     }
 }
