@@ -25,4 +25,13 @@ extension `IETF.RFC.7617.Basic Tests` {
             #expect(throws: error) { try IETF.RFC.`7617`.Basic(ascii: [Byte](utf8: text)) }
         }
     }
+
+    @Suite struct Unchecked {
+        @Test func `credentials made without the check equal those that passed it`() throws {
+            let unchecked = IETF.RFC.`7617`.Basic(unchecked: "Aladdin", password: "open:sesame")
+
+            #expect(try unchecked == IETF.RFC.`7617`.Basic(userID: "Aladdin", password: "open:sesame"))
+            #expect(try IETF.RFC.`7617`.Basic(unchecked.authorizationHeaderValue()) == unchecked)
+        }
+    }
 }

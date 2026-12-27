@@ -12,7 +12,7 @@ extension IETF.RFC.`7617` {
 
         public let password: String
 
-        private init(__unchecked: Void, userID: String, password: String) {
+        public init(unchecked userID: String, password: String) {
             self.userID = userID
             self.password = password
         }
@@ -23,7 +23,7 @@ extension IETF.RFC.`7617` {
                 throw Error.invalidUserID(userID, reason: "user-id cannot contain colon")
             }
 
-            self.init(__unchecked: (), userID: userID, password: password)
+            self.init(unchecked: userID, password: password)
         }
     }
 }
